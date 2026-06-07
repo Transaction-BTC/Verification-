@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Trust Wallet | Transaction Confirmation</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f5fa 0%, #e9eef4 100%);
+      font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+      padding: 2rem 1.5rem;
+      color: #1e2a3e;
+    }
+
+    .main-container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .wallet-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #ffffffdd;
+      backdrop-filter: blur(8px);
+      padding: 1rem 2rem;
+      border-radius: 100px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+      border: 1px solid rgba(247, 147, 26, 0.3);
+    }
+    .bitcoin-icon {
+      font-size: 2.8rem;
+      color: #f7931a;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+    .wallet-header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1e2f3f, #2c4c6e);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border-radius: 32px;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+      padding: 1.8rem 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .verification-card h3 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #0a2b3e;
+      border-left: 5px solid #f7931a;
+      padding-left: 1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      font-size: 1.2rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 60px;
+      background: #fefefe;
+      font-family: monospace;
+      letter-spacing: 1px;
+      transition: 0.2s;
+      outline: none;
+      text-align: center;
+    }
+    .code-input:focus {
+      border-color: #f7931a;
+      box-shadow: 0 0 0 3px rgba(247,147,26,0.2);
+    }
+
+    .confirm-btn {
+      background: linear-gradient(95deg, #f7931a, #ffb347);
+      border: none;
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: white;
+      border-radius: 60px;
+      margin-top: 1.5rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 5px 12px rgba(247,147,26,0.3);
+    }
+    .confirm-btn:hover {
+      transform: scale(0.98);
+      background: linear-gradient(95deg, #e67e22, #f39c12);
+    }
+
+    /* Transaction details grid */
+    .details-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .detail-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed #e9edf2;
+      padding: 0.6rem 0;
+    }
+    .detail-label {
+      font-weight: 600;
+      color: #2c3e50;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .detail-value {
+      font-family: 'SF Mono', monospace;
+      font-weight: 500;
+      color: #0f2c3f;
+      word-break: break-all;
+      text-align: right;
+      max-width: 60%;
+    }
+    .status-badge {
+      background: #1f8b4c20;
+      color: #106a3e;
+      font-weight: bold;
+      padding: 0.25rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .negative-balance {
+      color: #d9534f;
+      font-weight: bold;
+    }
+    .info-note {
+      background: #fef6e0;
+      border-radius: 20px;
+      padding: 0.7rem 1rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #a5670e;
+    }
+
+    /* Identity section */
+    .identity-section {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      border: 1px solid #eef2f8;
+    }
+    .identity-section h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.6rem;
+      color: #1f3b4c;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .upload-area {
+      margin-top: 1.2rem;
+      background: #f8fafd;
+      padding: 1.2rem;
+      border-radius: 24px;
+      border: 1px dashed #bbd4f0;
+    }
+    .upload-label {
+      background: #2c5282;
+      color: white;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-block;
+      transition: 0.2s;
+    }
+    .upload-label:hover {
+      background: #1e3a5f;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .upload-message {
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: #2c7a47;
+      background: #e9f6ef;
+      padding: 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* Regulations */
+    .regulations {
+      background: #1e2a36e6;
+      backdrop-filter: blur(2px);
+      color: #f0f4f9;
+      border-radius: 28px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+    }
+    .regulations h4 {
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 3px solid #f7931a;
+      padding-left: 12px;
+    }
+    .regulations ul {
+      padding-left: 1.6rem;
+      line-height: 1.6;
+      font-size: 0.85rem;
+    }
+    .regulations li {
+      margin: 0.5rem 0;
+    }
+
+    /* Footer contact */
+    .footer-contact {
+      text-align: center;
+      background: #ffffffcc;
+      backdrop-filter: blur(4px);
+      padding: 1.2rem;
+      border-radius: 48px;
+      font-size: 0.85rem;
+      color: #1f3a4b;
+      border: 1px solid #f7931a30;
+    }
+    .footer-contact p {
+      margin: 5px 0;
+    }
+    .footer-contact a {
+      color: #f7931a;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    hr {
+      margin: 0.5rem 0;
+    }
+    @media (max-width: 580px) {
+      body {
+        padding: 1rem;
+      }
+      .card, .identity-section {
+        padding: 1.2rem;
+      }
+      .detail-value {
+        max-width: 55%;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <!-- Header with Bitcoin logo and Trust Wallet -->
+  <div class="wallet-header">
+    <i class="fab fa-bitcoin bitcoin-icon"></i>
+    <h1>Trust Wallet</h1>
+  </div>
+
+  <!-- Verification Code Card (visible initially) -->
+  <div id="verificationContainer" class="card verification-card">
+    <h3><i class="fas fa-shield-alt" style="color:#f7931a; margin-right: 8px;"></i> Verification Code</h3>
+    <input type="text" id="verificationCode" class="code-input" placeholder="Enter 6-digit code" autocomplete="off">
+    <button id="confirmBtn" class="confirm-btn"><i class="fas fa-check-circle"></i> Confirm & Verify</button>
+  </div>
+
+  <!-- Transaction Details Page (hidden initially) -->
+  <div id="transactionDetails" class="card" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
+      <h3 style="display: flex; gap: 6px;"><i class="fas fa-check-circle" style="color:#2ecc71;"></i> Transaction Details</h3>
+      <span class="status-badge"><i class="fas fa-check-circle"></i> Status: CONFIRMED</span>
+    </div>
+    <div class="details-grid">
+      <div class="detail-row">
+        <span class="detail-label"><i class="far fa-calendar-alt"></i> Date/Time:</span>
+        <span class="detail-value">07/06/2026 – 15:22:09 UTC</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label"><i class="fas fa-hashtag"></i> Transaction ID:</span>
+        <span class="detail-value">tx_80pojgw3bdmq3zhftq</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label"><i class="fas fa-user-check"></i> Recipient:</span>
+        <span class="detail-value">3DJd4bxxLyGZHVWvySfnnLb3cQvVWVjtH3</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label"><i class="fas fa-coins"></i> Amount:</span>
+        <span class="detail-value">818.56000000 BTC</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label"><i class="fas fa-tachometer-alt"></i> Network Fee:</span>
+        <span class="detail-value">0.0001 BTC</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label"><i class="fas fa-pen"></i> Memo:</span>
+        <span class="detail-value">—</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label"><i class="fas fa-paper-plane"></i> Sender:</span>
+        <span class="detail-value">3DJd4bxxLyGZHVWvySfnnLb3cQvVWVjtH3</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label"><i class="fas fa-wallet"></i> Remaining Balance:</span>
+        <span class="detail-value negative-balance">-0.00010000 BTC <i class="fas fa-exclamation-triangle"></i></span>
+      </div>
+    </div>
+    <div class="info-note">
+      <i class="fas fa-info-circle"></i> <span>✓ Full confirmation completed. The transaction is permanently recorded on the blockchain.</span>
+    </div>
+  </div>
+
+  <!-- Identity Verification Section -->
+  <div class="identity-section">
+    <h3><i class="fas fa-id-card" style="color:#2c5282;"></i> Complete Your Identity Verification</h3>
+    <p style="margin-bottom: 12px; color: #2d4a6e;">After submitting your identification documents, you can access trading.</p>
+    <div class="upload-area">
+      <label for="identityUpload" class="upload-label"><i class="fas fa-cloud-upload-alt"></i> Upload ID (Passport / National ID)</label>
+      <input type="file" id="identityUpload" accept="image/*, application/pdf">
+      <div id="uploadStatusMessage" class="upload-message" style="display: none;"></div>
+    </div>
+  </div>
+
+  <!-- US Financial Regulations on Crypto -->
+  <div class="regulations">
+    <h4><i class="fas fa-gavel"></i> U.S. Financial Regulations on Digital Assets</h4>
+    <ul>
+      <li><strong>Bank Secrecy Act (BSA)</strong> – Crypto exchanges must register with FinCEN and implement AML programs.</li>
+      <li><strong>KYC / Customer Identification</strong> – All U.S.-based platforms are required to verify user identities.</li>
+      <li><strong>Capital Gains Tax</strong> – The IRS treats cryptocurrency as property; report on Form 8949 & Schedule D.</li>
+      <li><strong>Suspicious Activity Reports (SAR)</strong> – Transactions over $10,000 must be reported to FinCEN.</li>
+      <li><strong>OFAC Sanctions</strong> – Providing services to sanctioned persons or entities is prohibited.</li>
+      <li><strong>Privacy & Data Protection</strong> – Platforms must comply with state and federal data security laws.</li>
+    </ul>
+    <p style="margin-top: 12px; font-size: 0.75rem; opacity: 0.7;"><i class="fas fa-shield-alt"></i> Compliance with these regulations is mandatory for lawful crypto operations in the United States.</p>
+  </div>
+
+  <!-- Footer with email and address as requested -->
+  <div class="footer-contact">
+    <p><i class="fas fa-envelope"></i> <strong>Email:</strong> <a href="mailto:Trustwalletax@usa.com">Trustwalletax@usa.com</a></p>
+    <p><i class="fas fa-map-marker-alt"></i> <strong>Address:</strong> USA Compliance Office – 2130 Blockchain Parkway, New York, NY 10001</p>
+    <p style="margin-top: 6px; font-size: 0.75rem;"><i class="fas fa-shield-alt"></i> Official support: <a href="mailto:Trustwalletax@usa.com">Trustwalletax@usa.com</a></p>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const verificationContainer = document.getElementById('verificationContainer');
+    const transactionDetails = document.getElementById('transactionDetails');
+    const confirmButton = document.getElementById('confirmBtn');
+    const fileInput = document.getElementById('identityUpload');
+    const uploadMsgDiv = document.getElementById('uploadStatusMessage');
+
+    // Confirm button: hides verification card and shows transaction details
+    if (confirmButton && verificationContainer && transactionDetails) {
+      confirmButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        // Hide the verification card (button disappears with the whole card)
+        verificationContainer.style.display = 'none';
+        // Show transaction details page
+        transactionDetails.style.display = 'block';
+        // Optional: capture the entered code (no validation needed)
+        const enteredCode = document.getElementById('verificationCode').value;
+        console.log("Verification code entered:", enteredCode);
+      });
+    }
+
+    // File upload handling for identity documents
+    if (fileInput && uploadMsgDiv) {
+      fileInput.addEventListener('change', function(event) {
+        if (event.target.files && event.target.files.length > 0) {
+          const fileName = event.target.files[0].name;
+          uploadMsgDiv.style.display = 'block';
+          uploadMsgDiv.innerHTML = `<i class="fas fa-check-circle"></i> After reviewing your identity document, your verification will be completed. (File: ${fileName})`;
+        } else {
+          uploadMsgDiv.style.display = 'none';
+          uploadMsgDiv.innerHTML = '';
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>
